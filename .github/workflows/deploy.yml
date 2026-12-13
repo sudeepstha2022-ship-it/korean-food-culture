@@ -38,6 +38,21 @@ jobs:
       - name: Build production site
         run: npm run build
 
+      - name: Optimize documentary video for web streaming
+        run: |
+          if [ -f dist/Korean_Food_Culture_Final.mp4 ]; then
+            if ! command -v ffmpeg >/dev/null 2>&1; then
+              sudo apt-get update && sudo apt-get install -y ffmpeg
+            fi
+            ffmpeg -y -i dist/Korean_Food_Culture_Final.mp4 \
+              -vf "scale='min(1280,iw)':-2" \
+              -c:v libx264 -preset fast -crf 26 -pix_fmt yuv420p \
+              -c:a aac -b:a 128k -movflags +faststart \
+              dist/Korean_Food_Culture_Final.web.mp4
+            mv dist/Korean_Food_Culture_Final.web.mp4 dist/Korean_Food_Culture_Final.mp4
+            ls -lh dist/Korean_Food_Culture_Final.mp4
+          fi
+
       - name: Upload Pages artifact
         uses: actions/upload-pages-artifact@v3
         with:
