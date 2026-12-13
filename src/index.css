@@ -1,7 +1,10 @@
 :root {
-  font-family: 'Noto Sans KR', sans-serif;
+  font-family: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI',
+    sans-serif;
   font-synthesis: none;
   text-rendering: optimizeLegibility;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
 }
 
 html {
@@ -12,6 +15,8 @@ body {
   margin: 0;
   min-width: 320px;
   min-height: 100vh;
+  background-color: #f8f4ec;
+  color: #221e1b;
 }
 
 #root {
@@ -22,4 +27,9 @@ body {
 button,
 a {
   font: inherit;
+}
+
+img {
+  display: block;
+  max-width: 100%;
 }

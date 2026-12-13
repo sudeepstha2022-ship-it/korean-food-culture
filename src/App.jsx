@@ -1,596 +1,724 @@
-import { useEffect, useState } from 'react';
+import { useCallback, useEffect, useState } from 'react';
 import './App.css';
-
-const foods = [
-  {
-    name: 'Kimchi',
-    korean: '김치',
-    description:
-      'A traditional fermented vegetable dish, usually made with napa cabbage and Korean seasonings.',
-    koreanDescription:
-      '배추와 다양한 양념으로 만든 한국의 대표적인 발효 음식입니다.',
-    image:
-      'https://images.unsplash.com/photo-1498654896293-37aacf113fd9?w=700',
-  },
-  {
-    name: 'Bibimbap',
-    korean: '비빔밥',
-    description:
-      'A delicious rice dish mixed with vegetables, meat, egg and gochujang.',
-    koreanDescription:
-      '밥에 여러 가지 채소, 고기, 계란과 고추장을 넣어 비벼 먹는 음식입니다.',
-    image:
-      'https://images.unsplash.com/photo-1547592180-85f173990554?w=700',
-  },
-  {
-    name: 'Bulgogi',
-    korean: '불고기',
-    description:
-      'Thinly sliced beef marinated in a sweet and savory sauce.',
-    koreanDescription:
-      '얇게 썬 소고기를 달콤하고 짭짤한 양념에 재워 구운 음식입니다.',
-    image:
-      'https://images.unsplash.com/photo-1555939594-58d7cb561ad1?w=700',
-  },
-  {
-    name: 'Samgyeopsal',
-    korean: '삼겹살',
-    description:
-      'Grilled pork belly enjoyed with lettuce, garlic, sauces and side dishes.',
-    koreanDescription:
-      '불판에 구운 돼지고기를 상추, 마늘, 쌈장 등과 함께 먹는 음식입니다.',
-    image:
-      'https://images.unsplash.com/photo-1544025162-d76694265947?w=700',
-  },
-];
-
-const streetFoods = [
-  {
-    name: 'Tteokbokki',
-    korean: '떡볶이',
-    description: 'Chewy rice cakes cooked in a spicy red sauce.',
-    image:
-      'https://images.unsplash.com/photo-1563245372-f21724e3856d?w=700',
-  },
-  {
-    name: 'Korean Street Food',
-    korean: '한국 길거리 음식',
-    description: 'A variety of delicious snacks enjoyed on Korean streets.',
-    image:
-      'https://images.unsplash.com/photo-1512621776951-a57141f2eefd?w=700',
-  },
-];
-
-const galleryImages = [
-  {
-    name: 'Bibimbap',
-    korean: '비빔밥',
-    image:
-      'https://images.unsplash.com/photo-1547592180-85f173990554?w=900',
-  },
-  {
-    name: 'Kimchi',
-    korean: '김치',
-    image:
-      'https://images.unsplash.com/photo-1498654896293-37aacf113fd9?w=900',
-  },
-  {
-    name: 'Korean BBQ',
-    korean: '한국식 바비큐',
-    image:
-      'https://images.unsplash.com/photo-1555939594-58d7cb561ad1?w=900',
-  },
-  {
-    name: 'Korean Meal',
-    korean: '한식',
-    image:
-      'https://images.unsplash.com/photo-1544025162-d76694265947?w=900',
-  },
-  {
-    name: 'Korean Food',
-    korean: '한국 음식',
-    image:
-      'https://images.unsplash.com/photo-1512621776951-a57141f2eefd?w=900',
-  },
-  {
-    name: 'Traditional Cuisine',
-    korean: '전통 음식',
-    image:
-      'https://images.unsplash.com/photo-1563245372-f21724e3856d?w=900',
-  },
-];
-
-const quizQuestions = [
-  {
-    question: 'What is Kimchi made from?',
-    korean: '김치는 무엇으로 만드나요?',
-    options: ['Rice', 'Fermented vegetables', 'Beef', 'Fish cake'],
-    answer: 'Fermented vegetables',
-    explanation: 'Kimchi is a traditional Korean fermented vegetable dish.',
-  },
-  {
-    question: 'What is Bibimbap?',
-    korean: '비빔밥은 어떤 음식인가요?',
-    options: ['Noodle soup', 'Grilled meat', 'Mixed rice', 'Sweet dessert'],
-    answer: 'Mixed rice',
-    explanation: 'Bibimbap is rice mixed with vegetables and other toppings.',
-  },
-  {
-    question: 'What is Samgyeopsal?',
-    korean: '삼겹살은 무엇인가요?',
-    options: ['Pork belly', 'Chicken soup', 'Rice cake', 'Seaweed'],
-    answer: 'Pork belly',
-    explanation: 'Samgyeopsal is grilled pork belly.',
-  },
-  {
-    question: 'What is Tteokbokki?',
-    korean: '떡볶이는 무엇인가요?',
-    options: ['Rice cake dish', 'Rice drink', 'Beef soup', 'Kimchi pancake'],
-    answer: 'Rice cake dish',
-    explanation: 'Tteokbokki is a popular Korean rice cake dish.',
-  },
-  {
-    question: 'What do Koreans commonly use to eat food?',
-    korean: '한국에서는 음식을 먹을 때 주로 무엇을 사용하나요?',
-    options: [
-      'Fork only',
-      'Hands only',
-      'Spoon and chopsticks',
-      'Knife only',
-    ],
-    answer: 'Spoon and chopsticks',
-    explanation: 'Korean meals commonly use a spoon and metal chopsticks.',
-  },
-];
+import FoodModal from './components/FoodModal';
+import QuizSection from './components/QuizSection';
+import {
+  CONCLUSION_PARAGRAPHS,
+  DOCUMENTARY_POSTER_SRC,
+  DOCUMENTARY_VIDEO_SRC,
+  FAMOUS_FOODS,
+  FAMOUS_FOODS_INTRO,
+  FERMENTATION_DATA,
+  GALLERY_ITEMS,
+  GLOBAL_INFLUENCE_DATA,
+  HERO_IMAGE_SRC,
+  HISTORY_TIMELINE,
+  INTRODUCTION_DATA,
+  MODERN_CULTURE_DATA,
+  NAV_LINKS,
+  PROJECT_META,
+  REFERENCES,
+  REGIONAL_DATA,
+  SOCIAL_TRADITIONS_DATA,
+  TRADITIONAL_MEALS_DATA,
+} from './data/essayContent';
 
 function App() {
-  const [selectedFood, setSelectedFood] = useState(null);
-  const [currentQuestion, setCurrentQuestion] = useState(0);
-  const [selectedAnswer, setSelectedAnswer] = useState('');
-  const [score, setScore] = useState(0);
-  const [answered, setAnswered] = useState(false);
-  const [quizFinished, setQuizFinished] = useState(false);
+  const [selectedFoodIndex, setSelectedFoodIndex] = useState(null);
+  const [selectedGalleryItem, setSelectedGalleryItem] = useState(null);
+  const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
+  const [activeSection, setActiveSection] = useState('home');
+
+  const selectedFood =
+    selectedFoodIndex !== null ? FAMOUS_FOODS[selectedFoodIndex] : null;
+
+  const handleCloseFoodModal = useCallback(() => {
+    setSelectedFoodIndex(null);
+  }, []);
+
+  const handleNavigateFood = useCallback((direction) => {
+    setSelectedFoodIndex((prev) => {
+      if (prev === null) return null;
+      return (prev + direction + FAMOUS_FOODS.length) % FAMOUS_FOODS.length;
+    });
+  }, []);
 
   useEffect(() => {
-    if (!selectedFood) return undefined;
+    if (!selectedGalleryItem) return undefined;
 
     const handleKeyDown = (event) => {
       if (event.key === 'Escape') {
-        setSelectedFood(null);
+        setSelectedGalleryItem(null);
       }
     };
 
+    const previousOverflow = document.body.style.overflow;
+    document.body.style.overflow = 'hidden';
     window.addEventListener('keydown', handleKeyDown);
-    return () => window.removeEventListener('keydown', handleKeyDown);
-  }, [selectedFood]);
 
-  const activeQuestion = quizQuestions[currentQuestion];
+    return () => {
+      document.body.style.overflow = previousOverflow;
+      window.removeEventListener('keydown', handleKeyDown);
+    };
+  }, [selectedGalleryItem]);
+
+  useEffect(() => {
+    const sectionIds = NAV_LINKS.map((link) => link.id);
+    const elements = sectionIds
+      .map((id) => document.getElementById(id))
+      .filter(Boolean);
+
+    if (elements.length === 0) return undefined;
+
+    const observer = new IntersectionObserver(
+      (entries) => {
+        const visible = entries
+          .filter((entry) => entry.isIntersecting)
+          .sort((a, b) => b.intersectionRatio - a.intersectionRatio);
+        if (visible.length > 0) {
+          setActiveSection(visible[0].target.id);
+        }
+      },
+      {
+        rootMargin: '-25% 0px -55% 0px',
+        threshold: [0.1, 0.25, 0.5],
+      }
+    );
+
+    elements.forEach((el) => observer.observe(el));
+    return () => observer.disconnect();
+  }, []);
 
   return (
-    <div className="website">
-      <header className="header">
-        <a className="logo" href="#home">
-          한국의 음식 문화
-          <span>KOREAN FOOD CULTURE</span>
-        </a>
+    <div className="site-shell">
+      <header className="site-header">
+        <div className="header-inner">
+          <a
+            className="brand-mark"
+            href="#home"
+            onClick={() => setMobileMenuOpen(false)}
+          >
+            <span className="brand-title">Korean Food Culture</span>
+            <span className="brand-sub">History, Traditions &amp; Global Influence</span>
+          </a>
 
-        <nav>
-          <a href="#home">Home</a>
-          <a href="#traditional">Traditional Food</a>
-          <a href="#street">Street Food</a>
-          <a href="#culture">Dining Culture</a>
-          <a href="#experience">My Experience</a>
-          <a href="#gallery">Gallery</a>
-          <a href="#quiz">Food Quiz</a>
-        </nav>
+          <button
+            type="button"
+            className="menu-toggle"
+            aria-label={mobileMenuOpen ? 'Close navigation menu' : 'Open navigation menu'}
+            aria-expanded={mobileMenuOpen}
+            onClick={() => setMobileMenuOpen((prev) => !prev)}
+          >
+            <svg
+              width="22"
+              height="22"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              strokeWidth="2"
+              strokeLinecap="round"
+              strokeLinejoin="round"
+              aria-hidden="true"
+            >
+              {mobileMenuOpen ? (
+                <>
+                  <line x1="18" y1="6" x2="6" y2="18" />
+                  <line x1="6" y1="6" x2="18" y2="18" />
+                </>
+              ) : (
+                <>
+                  <line x1="3" y1="6" x2="21" y2="6" />
+                  <line x1="3" y1="12" x2="21" y2="12" />
+                  <line x1="3" y1="18" x2="21" y2="18" />
+                </>
+              )}
+            </svg>
+          </button>
+
+          <nav
+            className={`primary-nav ${mobileMenuOpen ? 'is-open' : ''}`}
+            aria-label="Primary navigation"
+          >
+            {NAV_LINKS.map((link) => (
+              <a
+                key={link.id}
+                href={link.href}
+                className={activeSection === link.id ? 'is-active' : ''}
+                onClick={() => setMobileMenuOpen(false)}
+              >
+                {link.label}
+              </a>
+            ))}
+          </nav>
+        </div>
       </header>
 
       <main>
-        <section className="hero" id="home">
-          <div className="hero-content">
-            <p className="eyebrow">한국의 맛과 전통 · TASTE OF KOREA</p>
-            <h1>
-              Discover the Beauty
-              <br />
-              of Korean Food Culture
-            </h1>
-            <h2>한국 음식 문화의 아름다움을 발견하다</h2>
-            <p>
-              Korean food is more than a meal. It represents history,
-              tradition, family and togetherness.
+        {/* 2. HERO SECTION */}
+        <section className="hero-section" id="home">
+          <div className="hero-backdrop" aria-hidden="true">
+            <img
+              src={HERO_IMAGE_SRC}
+              alt=""
+              className="hero-bg-image"
+            />
+            <div className="hero-overlay" />
+          </div>
+
+          <div className="container hero-content">
+            <p className="hero-eyebrow">
+              EDUCATIONAL DOCUMENTARY &amp; CULINARY ESSAY
             </p>
-            <p className="korean-text">
-              한국 음식은 단순한 식사가 아닙니다. 역사와 전통, 가족과
-              함께하는 문화를 담고 있습니다.
+            <h1>Discover Korean Food Culture</h1>
+            <p className="hero-subtitle">
+              History, Traditions, Flavours and Global Influence.
             </p>
-            <a href="#traditional" className="hero-button">
-              Explore Korean Food →
-            </a>
-          </div>
-        </section>
 
-        <section className="video-section section" id="video">
-          <p className="eyebrow">OUR DOCUMENTARY · 다큐멘터리</p>
-          <h2>Experience Korean Food Culture</h2>
-          <h3>영상으로 만나는 한국 음식 문화</h3>
-          <p>
-            Discover Korean food, traditions and everyday dining through our
-            short documentary.
-          </p>
-
-          <video controls preload="metadata" width="100%">
-            <source src="/Korean_Food_Culture_Final.mp4" type="video/mp4" />
-            Your browser does not support video.
-          </video>
-        </section>
-
-        <section className="intro section" id="intro">
-          <p className="eyebrow">INTRODUCTION · 소개</p>
-          <h2>Food That Connects People</h2>
-          <h3>음식으로 사람을 연결하다</h3>
-          <p>
-            Korean food culture has developed over many generations. It
-            includes fermented foods, rice, vegetables, soups and shared side
-            dishes. Meals are an important part of Korean daily life.
-          </p>
-          <p className="korean-text">
-            한국의 음식 문화는 오랜 세월 동안 발전해 왔습니다. 발효 음식, 밥,
-            채소, 국과 다양한 반찬이 특징입니다. 함께 식사하는 것은 한국의
-            일상생활에서 중요한 문화입니다.
-          </p>
-        </section>
-
-        <section className="explore-section section" id="explore">
-          <p className="eyebrow">EXPLORE KOREA · 한국 탐험</p>
-          <h2>Explore Korean Food Culture</h2>
-          <h3>한국 음식 문화를 만나보세요</h3>
-
-          <div className="explore-grid">
-            <a href="#traditional" className="explore-card">
-              <span>🍲</span>
-              <h3>Traditional Food</h3>
-              <p>전통 음식</p>
-              <strong>Explore More →</strong>
-            </a>
-
-            <a href="#street" className="explore-card">
-              <span>🍢</span>
-              <h3>Street Food</h3>
-              <p>길거리 음식</p>
-              <strong>Explore More →</strong>
-            </a>
-
-            <a href="#culture" className="explore-card">
-              <span>🥢</span>
-              <h3>Dining Culture</h3>
-              <p>식사 문화</p>
-              <strong>Explore More →</strong>
-            </a>
-
-            <a href="#experience" className="explore-card">
-              <span>❤️</span>
-              <h3>My Experience</h3>
-              <p>나의 경험</p>
-              <strong>Explore More →</strong>
-            </a>
-          </div>
-        </section>
-
-        <section className="section food-section" id="traditional">
-          <div className="section-heading">
-            <p className="eyebrow">TRADITIONAL CUISINE · 전통 음식</p>
-            <h2>Traditional Korean Foods</h2>
-            <h3>한국의 대표적인 전통 음식</h3>
-            <p>Explore some of Korea&apos;s most loved dishes.</p>
-          </div>
-
-          <div className="food-grid">
-            {foods.map((food) => (
-              <article
-                className="food-card"
-                key={food.name}
-                onClick={() => setSelectedFood(food)}
-                style={{ cursor: 'pointer' }}
-              >
-                <img src={food.image} alt={food.name} />
-                <div className="food-info">
-                  <span className="food-korean">{food.korean}</span>
-                  <h3>{food.name}</h3>
-                  <p>{food.description}</p>
-                  <p className="korean-text">{food.koreanDescription}</p>
-                  <button
-                    type="button"
-                    className="explore-button"
-                    onClick={(e) => {
-                      e.stopPropagation();
-                      setSelectedFood(food);
-                    }}
-                  >
-                    Explore Details
-                  </button>
-                </div>
-              </article>
-            ))}
-          </div>
-        </section>
-
-        <section className="street-section section" id="street">
-          <div className="section-heading">
-            <p className="eyebrow">STREET FOOD · 길거리 음식</p>
-            <h2>Korean Street Food</h2>
-            <h3>한국의 맛있는 길거리 음식</h3>
-          </div>
-
-          <div className="street-grid">
-            {streetFoods.map((food) => (
-              <article className="street-card" key={food.name}>
-                <img src={food.image} alt={food.name} />
-                <div>
-                  <h3>
-                    {food.name} · {food.korean}
-                  </h3>
-                  <p>{food.description}</p>
-                </div>
-              </article>
-            ))}
-          </div>
-        </section>
-
-        <section className="dining-section section" id="culture">
-          <p className="eyebrow">DINING ETIQUETTE · 식사 예절</p>
-          <h2>Understanding Korean Dining Culture</h2>
-          <h3>한국의 식사 예절 알아보기</h3>
-
-          <div className="etiquette-grid">
-            <div>
-              <span>01</span>
-              <h3>Respect Elders</h3>
-              <p>Wait for elders to begin eating first.</p>
-              <p className="korean-text">
-                어른이 먼저 식사를 시작할 때까지 기다립니다.
-              </p>
+            <div className="hero-actions">
+              <a href="#famous-foods" className="btn btn-primary btn-lg">
+                Explore Korean Food
+              </a>
+              <a href="#documentary" className="btn btn-outline-light btn-lg">
+                Watch Documentary
+              </a>
             </div>
-            <div>
-              <span>02</span>
-              <h3>Use Both Hands</h3>
-              <p>Use both hands when receiving drinks from elders.</p>
-              <p className="korean-text">
-                어른에게 술이나 음료를 받을 때 두 손을 사용합니다.
-              </p>
-            </div>
-            <div>
-              <span>03</span>
-              <h3>Share Side Dishes</h3>
-              <p>Many Korean meals include shared side dishes.</p>
-              <p className="korean-text">
-                한국 식탁에서는 여러 사람이 반찬을 함께 나누어 먹습니다.
-              </p>
-            </div>
-          </div>
-        </section>
 
-        <section className="experience section" id="experience">
-          <p className="eyebrow">MY EXPERIENCE · 나의 경험</p>
-          <h2>My First Experience with Samgyeopsal</h2>
-          <h3>삼겹살을 처음 먹어 본 경험</h3>
-          <p>
-            One of my interesting experiences in Korea was trying Samgyeopsal.
-            I enjoyed watching the pork belly cook on the grill and eating it
-            with lettuce, garlic and different side dishes. I learned that
-            Korean meals are not only about food but also about sharing and
-            enjoying time together.
-          </p>
-          <p className="korean-text">
-            한국에서 기억에 남는 경험 중 하나는 삼겹살을 먹어 본 것입니다.
-            불판에서 고기가 익는 모습을 보고 상추, 마늘과 다양한 반찬을 함께
-            먹는 것이 즐거웠습니다. 한국의 식사는 음식뿐만 아니라 사람들과
-            함께 시간을 보내는 것도 중요하다는 것을 배웠습니다.
-          </p>
-        </section>
-
-        <section className="about section" id="about">
-          <p className="eyebrow">ABOUT THE PROJECT · 프로젝트 소개</p>
-          <h2>Discover Korean Food Culture</h2>
-          <p>
-            This website introduces Korean traditional foods, street foods and
-            dining customs. It was created as an educational project to explore
-            Korean culture through food.
-          </p>
-          <p className="korean-text">
-            이 웹사이트는 한국의 전통 음식, 길거리 음식과 식사 문화를
-            소개합니다. 음식을 통해 한국 문화를 알아보기 위해 만든 교육
-            프로젝트입니다.
-          </p>
-        </section>
-
-        <section className="gallery-section section" id="gallery">
-          <p className="eyebrow">FOOD PHOTOGRAPHY · 음식 사진</p>
-          <h2>Korean Food Gallery</h2>
-          <h3>한국 음식 갤러리</h3>
-
-          <div className="gallery-grid">
-            {galleryImages.map((item) => (
-              <div className="gallery-item" key={item.name}>
-                <img src={item.image} alt={item.name} />
-                <div className="gallery-caption">
-                  <h3>{item.name}</h3>
-                  <p>{item.korean}</p>
-                </div>
+            <div className="hero-meta-strip">
+              <div>
+                <span className="meta-label">Essay Author</span>
+                <span className="meta-value">{PROJECT_META.essayAuthor}</span>
               </div>
-            ))}
+            </div>
           </div>
         </section>
 
-        <section className="quiz-section section" id="quiz">
-          <p className="eyebrow">TEST YOUR KNOWLEDGE · 지식 테스트</p>
-          <h2>Korean Food Culture Quiz</h2>
-          <h3>한국 음식 문화 퀴즈</h3>
-
-          {!quizFinished ? (
-            <div className="quiz-box">
-              <p className="quiz-progress">
-                Question {currentQuestion + 1} of {quizQuestions.length}
-              </p>
-
-              <div className="quiz-progress-bar">
-                <div
-                  style={{
-                    width: `${((currentQuestion + 1) / quizQuestions.length) * 100}%`,
-                  }}
-                />
-              </div>
-
-              <h3>{activeQuestion.question}</h3>
-
-              <p className="korean-text">{activeQuestion.korean}</p>
-
-              <div className="quiz-options">
-                {activeQuestion.options.map((option) => (
-                  <button
-                    type="button"
-                    key={option}
-                    className={`quiz-option ${
-                      selectedAnswer === option ? 'selected' : ''
-                    } ${
-                      answered && option === activeQuestion.answer
-                        ? 'correct'
-                        : ''
-                    } ${
-                      answered &&
-                      selectedAnswer === option &&
-                      selectedAnswer !== activeQuestion.answer
-                        ? 'incorrect'
-                        : ''
-                    }`}
-                    onClick={() => {
-                      if (!answered) setSelectedAnswer(option);
-                    }}
-                    disabled={answered}
+        {/* 3. INTRODUCTION */}
+        <section className="section section-cream" id="introduction">
+          <div className="container">
+            <div className="intro-grid">
+              <div className="intro-copy">
+                <p className="eyebrow">01 &middot; INTRODUCTION</p>
+                <h2>Introduction</h2>
+                <div className="accent-rule" />
+                {INTRODUCTION_DATA.paragraphs.map((paragraph, index) => (
+                  <p
+                    key={index}
+                    className={
+                      index === 0 ? 'essay-paragraph lead-paragraph' : 'essay-paragraph'
+                    }
                   >
-                    {option}
-                  </button>
+                    {paragraph}
+                  </p>
                 ))}
               </div>
 
-              {answered && (
-                <p className="quiz-feedback">
-                  {selectedAnswer === activeQuestion.answer
-                    ? 'Correct! 정답입니다!'
-                    : 'Incorrect. 오답입니다.'}
-                  <br />
-                  {activeQuestion.explanation}
-                </p>
-              )}
-
-              {!answered ? (
-                <button
-                  type="button"
-                  className="explore-button"
-                  disabled={!selectedAnswer}
-                  onClick={() => {
-                    if (selectedAnswer === activeQuestion.answer) {
-                      setScore((prev) => prev + 1);
-                    }
-                    setAnswered(true);
-                  }}
-                >
-                  Check Answer
-                </button>
-              ) : (
-                <button
-                  type="button"
-                  className="explore-button"
-                  onClick={() => {
-                    if (currentQuestion + 1 < quizQuestions.length) {
-                      setCurrentQuestion((prev) => prev + 1);
-                      setSelectedAnswer('');
-                      setAnswered(false);
-                    } else {
-                      setQuizFinished(true);
-                    }
-                  }}
-                >
-                  {currentQuestion + 1 === quizQuestions.length
-                    ? 'See My Result'
-                    : 'Next Question →'}
-                </button>
-              )}
+              <figure className="editorial-figure intro-figure">
+                <div className="image-frame tall-frame">
+                  <img
+                    src={INTRODUCTION_DATA.image}
+                    alt={INTRODUCTION_DATA.imageAlt}
+                  />
+                </div>
+                <figcaption>{INTRODUCTION_DATA.imageCaption}</figcaption>
+              </figure>
             </div>
-          ) : (
-            <div className="quiz-box quiz-result">
-              <h2>Quiz Completed!</h2>
-              <h3>퀴즈 완료!</h3>
-              <p className="quiz-score">
-                {score} / {quizQuestions.length}
-              </p>
-              <p>
-                You answered {score} out of {quizQuestions.length}{' '}
-                {score === 1 ? 'question' : 'questions'} correctly.
-              </p>
-              <button
-                type="button"
-                className="explore-button"
-                onClick={() => {
-                  setCurrentQuestion(0);
-                  setSelectedAnswer('');
-                  setScore(0);
-                  setAnswered(false);
-                  setQuizFinished(false);
-                }}
-              >
-                Try Again ↻
-              </button>
-            </div>
-          )}
+          </div>
         </section>
+
+        {/* 4. HISTORY TIMELINE */}
+        <section className="section section-parchment" id="history">
+          <div className="container">
+            <div className="section-header centered">
+              <p className="eyebrow">02 &middot; HISTORICAL TIMELINE</p>
+              <h2>History of Korean Food</h2>
+              <p className="section-lead">
+                Tracing centuries of agriculture, fermentation, cultural exchange,
+                royal heritage, and modern culinary evolution.
+              </p>
+            </div>
+
+            <div className="timeline">
+              {HISTORY_TIMELINE.map((item, idx) => (
+                <article
+                  key={item.id}
+                  className={`timeline-item ${idx % 2 === 1 ? 'is-reversed' : ''}`}
+                >
+                  <div className="timeline-marker" aria-hidden="true">
+                    <span>{item.step}</span>
+                  </div>
+
+                  <div className="timeline-card">
+                    <div className="timeline-media">
+                      <img src={item.image} alt={item.imageAlt} loading="lazy" />
+                      <span className="media-caption-pill">{item.eraLabel}</span>
+                    </div>
+                    <div className="timeline-content">
+                      <span className="timeline-step-label">Period {item.step}</span>
+                      <h3>{item.period}</h3>
+                      <p className="essay-paragraph">{item.text}</p>
+                    </div>
+                  </div>
+                </article>
+              ))}
+            </div>
+          </div>
+        </section>
+
+        {/* 5. TRADITIONAL KOREAN MEALS */}
+        <section className="section section-cream" id="traditional-meals">
+          <div className="container">
+            <div className="section-header">
+              <p className="eyebrow">03 &middot; THE KOREAN TABLE</p>
+              <h2>Traditional Korean Meals</h2>
+            </div>
+
+            <div className="meals-text-grid">
+              {TRADITIONAL_MEALS_DATA.paragraphs.map((paragraph, index) => (
+                <div key={index} className="essay-card-panel">
+                  <span className="panel-index">
+                    {index === 0 ? 'How Dishes Are Served' : 'Dining and Sharing'}
+                  </span>
+                  <p className="essay-paragraph">{paragraph}</p>
+                </div>
+              ))}
+            </div>
+
+            <div className="three-col-photo-grid">
+              {TRADITIONAL_MEALS_DATA.highlights.map((item) => (
+                <figure key={item.title} className="photo-feature-card">
+                  <div className="image-frame landscape-frame">
+                    <img src={item.image} alt={item.alt} loading="lazy" />
+                  </div>
+                  <figcaption className="photo-feature-body">
+                    <span className="card-kicker">{item.subtitle}</span>
+                    <h3>{item.title}</h3>
+                    <p>{item.caption}</p>
+                  </figcaption>
+                </figure>
+              ))}
+            </div>
+          </div>
+        </section>
+
+        {/* 6. FAMOUS KOREAN FOODS */}
+        <section className="section section-parchment" id="famous-foods">
+          <div className="container">
+            <div className="section-header centered">
+              <p className="eyebrow">04 &middot; SIGNATURE DISHES</p>
+              <h2>Famous Korean Foods</h2>
+              <p className="section-lead">{FAMOUS_FOODS_INTRO}</p>
+            </div>
+
+            <div className="foods-editorial-grid">
+              {FAMOUS_FOODS.map((food, index) => (
+                <article
+                  key={food.id}
+                  className={`dish-card ${index === 0 ? 'dish-card-featured' : ''}`}
+                >
+                  <div
+                    className="dish-card-media"
+                    onClick={() => setSelectedFoodIndex(index)}
+                  >
+                    <img src={food.image} alt={food.alt} loading="lazy" />
+                    <span className="dish-number">{food.number}</span>
+                  </div>
+
+                  <div className="dish-card-body">
+                    <span className="card-kicker">{food.category}</span>
+                    <h3>{food.name}</h3>
+                    <p className="essay-paragraph">{food.description}</p>
+                    <div className="dish-card-footer">
+                      <button
+                        type="button"
+                        className="btn btn-primary btn-sm"
+                        onClick={() => setSelectedFoodIndex(index)}
+                      >
+                        Explore More
+                      </button>
+                    </div>
+                  </div>
+                </article>
+              ))}
+            </div>
+          </div>
+        </section>
+
+        {/* 7. FERMENTATION AND FOOD PRESERVATION */}
+        <section className="section section-cream" id="fermentation">
+          <div className="container">
+            <div className="fermentation-layout">
+              <div className="fermentation-copy">
+                <p className="eyebrow">05 &middot; CRAFT OF PRESERVATION</p>
+                <h2>Fermentation and Food Preservation</h2>
+                <div className="accent-rule" />
+                {FERMENTATION_DATA.paragraphs.map((paragraph, index) => (
+                  <p key={index} className="essay-paragraph">
+                    {paragraph}
+                  </p>
+                ))}
+              </div>
+
+              <div className="fermentation-grid">
+                {FERMENTATION_DATA.cards.map((card) => (
+                  <figure key={card.title} className="ferment-card">
+                    <div className="image-frame square-frame">
+                      <img src={card.image} alt={card.alt} loading="lazy" />
+                    </div>
+                    <figcaption>
+                      <h3>{card.title}</h3>
+                      <p>{card.caption}</p>
+                    </figcaption>
+                  </figure>
+                ))}
+              </div>
+            </div>
+          </div>
+        </section>
+
+        {/* 8. KOREAN FOOD AND SOCIAL TRADITIONS */}
+        <section className="section section-parchment" id="food-traditions">
+          <div className="container">
+            <div className="section-header centered">
+              <p className="eyebrow">06 &middot; FESTIVALS &amp; COMMUNITY</p>
+              <h2>Korean Food and Social Traditions</h2>
+              <p className="section-lead">{SOCIAL_TRADITIONS_DATA.intro}</p>
+            </div>
+
+            <div className="traditions-grid">
+              {SOCIAL_TRADITIONS_DATA.cards.map((card) => (
+                <article key={card.id} className="tradition-card">
+                  <div className="image-frame landscape-frame">
+                    <img src={card.image} alt={card.alt} loading="lazy" />
+                  </div>
+                  <div className="tradition-card-body">
+                    <span className="card-kicker">{card.badge}</span>
+                    <h3>{card.title}</h3>
+                    <p className="essay-paragraph">{card.text}</p>
+                  </div>
+                </article>
+              ))}
+            </div>
+
+            <blockquote className="editorial-quote">
+              <p>{SOCIAL_TRADITIONS_DATA.closingQuote}</p>
+            </blockquote>
+          </div>
+        </section>
+
+        {/* 9. REGIONAL DIFFERENCES */}
+        <section className="section section-cream" id="regional-food">
+          <div className="container">
+            <div className="section-header centered">
+              <p className="eyebrow">07 &middot; ACROSS THE PENINSULA</p>
+              <h2>Regional Differences in Korean Food</h2>
+              <p className="section-lead">{REGIONAL_DATA.intro}</p>
+            </div>
+
+            <div className="regional-grid">
+              {REGIONAL_DATA.regions.map((region, idx) => (
+                <article
+                  key={region.id}
+                  className={`regional-card ${idx < 2 ? 'regional-card-wide' : ''}`}
+                >
+                  <div className="image-frame regional-frame">
+                    <img src={region.image} alt={region.alt} loading="lazy" />
+                    <span className="region-tag">{region.tag}</span>
+                  </div>
+                  <div className="regional-card-body">
+                    <h3>{region.name}</h3>
+                    <p className="region-signature">{region.signatureExamples}</p>
+                    <p className="essay-paragraph">{region.text}</p>
+                  </div>
+                </article>
+              ))}
+            </div>
+
+            <p className="section-closing-note">{REGIONAL_DATA.closing}</p>
+          </div>
+        </section>
+
+        {/* 10. MODERN KOREAN FOOD CULTURE */}
+        <section className="section section-parchment" id="modern-culture">
+          <div className="container">
+            <div className="section-header">
+              <p className="eyebrow">08 &middot; CONTEMPORARY DINING</p>
+              <h2>Modern Korean Food Culture</h2>
+            </div>
+
+            <div className="narrative-two-col">
+              <div className="narrative-col">
+                {MODERN_CULTURE_DATA.paragraphs.slice(0, 3).map((paragraph, idx) => (
+                  <p key={idx} className="essay-paragraph">
+                    {paragraph}
+                  </p>
+                ))}
+              </div>
+              <div className="narrative-col">
+                {MODERN_CULTURE_DATA.paragraphs.slice(3).map((paragraph, idx) => (
+                  <p key={idx} className="essay-paragraph">
+                    {paragraph}
+                  </p>
+                ))}
+              </div>
+            </div>
+
+            <div className="three-col-photo-grid">
+              {MODERN_CULTURE_DATA.photos.map((photo) => (
+                <figure key={photo.title} className="photo-feature-card">
+                  <div className="image-frame landscape-frame">
+                    <img src={photo.image} alt={photo.alt} loading="lazy" />
+                  </div>
+                  <figcaption className="photo-feature-body">
+                    <h3>{photo.title}</h3>
+                    <p>{photo.caption}</p>
+                  </figcaption>
+                </figure>
+              ))}
+            </div>
+          </div>
+        </section>
+
+        {/* 11. GLOBAL INFLUENCE */}
+        <section className="section section-cream" id="global-influence">
+          <div className="container">
+            <div className="section-header">
+              <p className="eyebrow">09 &middot; WORLDWIDE REACH</p>
+              <h2>Global Influence of Korean Food</h2>
+            </div>
+
+            <div className="narrative-two-col">
+              <div className="narrative-col">
+                {GLOBAL_INFLUENCE_DATA.paragraphs.slice(0, 2).map((paragraph, idx) => (
+                  <p key={idx} className="essay-paragraph">
+                    {paragraph}
+                  </p>
+                ))}
+              </div>
+              <div className="narrative-col">
+                {GLOBAL_INFLUENCE_DATA.paragraphs.slice(2).map((paragraph, idx) => (
+                  <p key={idx} className="essay-paragraph">
+                    {paragraph}
+                  </p>
+                ))}
+              </div>
+            </div>
+
+            <div className="three-col-photo-grid">
+              {GLOBAL_INFLUENCE_DATA.photos.map((photo) => (
+                <figure key={photo.title} className="photo-feature-card">
+                  <div className="image-frame landscape-frame">
+                    <img src={photo.image} alt={photo.alt} loading="lazy" />
+                  </div>
+                  <figcaption className="photo-feature-body">
+                    <h3>{photo.title}</h3>
+                    <p>{photo.caption}</p>
+                  </figcaption>
+                </figure>
+              ))}
+            </div>
+          </div>
+        </section>
+
+        {/* 12. DOCUMENTARY VIDEO SECTION */}
+        <section className="section documentary-section" id="documentary">
+          <div className="container container-cinema">
+            <div className="section-header centered light-header">
+              <p className="eyebrow light-eyebrow">10 &middot; SHORT FILM</p>
+              <h2>Korean Food Culture &ndash; Documentary</h2>
+              <p className="section-lead light-lead">
+                Watch the original short documentary exploring Korean culinary
+                traditions, everyday meals, fermentation heritage, and modern
+                dining culture.
+              </p>
+            </div>
+
+            <div className="cinema-frame">
+              <video
+                className="cinema-video"
+                controls
+                preload="metadata"
+                poster={DOCUMENTARY_POSTER_SRC}
+                playsInline
+              >
+                <source src={DOCUMENTARY_VIDEO_SRC} type="video/mp4" />
+                Your browser does not support HTML5 video playback.
+              </video>
+            </div>
+
+            <p className="cinema-caption">
+              Use the player controls above to play, pause, adjust volume, scrub
+              through the timeline, or enter full-screen theater view.
+            </p>
+          </div>
+        </section>
+
+        {/* PRESERVED PHOTO GALLERY */}
+        <section className="section section-parchment" id="gallery">
+          <div className="container">
+            <div className="section-header centered">
+              <p className="eyebrow">11 &middot; VISUAL ARCHIVE</p>
+              <h2>Korean Culinary Photo Gallery</h2>
+              <p className="section-lead">
+                Select any photograph below to inspect traditional grilled dishes,
+                savory pancakes, soups, and market specialties up close.
+              </p>
+            </div>
+
+            <div className="gallery-grid">
+              {GALLERY_ITEMS.map((item) => (
+                <button
+                  type="button"
+                  key={item.id}
+                  className="gallery-card"
+                  onClick={() => setSelectedGalleryItem(item)}
+                >
+                  <div className="image-frame gallery-frame">
+                    <img src={item.image} alt={item.alt} loading="lazy" />
+                  </div>
+                  <div className="gallery-card-caption">
+                    <h3>{item.title}</h3>
+                    <p>{item.subtitle}</p>
+                  </div>
+                </button>
+              ))}
+            </div>
+          </div>
+        </section>
+
+        {/* CONCLUSION & REFERENCES */}
+        <section className="section section-cream" id="conclusion">
+          <div className="container">
+            <div className="conclusion-card">
+              <p className="eyebrow">CONCLUSION</p>
+              <h2>Preserving Tradition While Embracing the New</h2>
+              <div className="accent-rule" />
+              {CONCLUSION_PARAGRAPHS.map((paragraph, index) => (
+                <p key={index} className="essay-paragraph">
+                  {paragraph}
+                </p>
+              ))}
+            </div>
+
+            <div className="references-card" id="references">
+              <div className="references-header">
+                <div>
+                  <p className="eyebrow">ACADEMIC SOURCES</p>
+                  <h3>References</h3>
+                </div>
+                <span className="references-count">
+                  {REFERENCES.length} Citations
+                </span>
+              </div>
+              <ol className="references-list">
+                {REFERENCES.map((ref) => (
+                  <li key={ref.url}>
+                    <span>{ref.citation} </span>
+                    <a
+                      href={ref.url}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                    >
+                      {ref.url}
+                    </a>
+                  </li>
+                ))}
+              </ol>
+            </div>
+          </div>
+        </section>
+
+        {/* 13. INTERACTIVE QUIZ */}
+        <QuizSection />
       </main>
 
-      {selectedFood && (
+      {/* DISH DETAIL MODAL */}
+      <FoodModal
+        food={selectedFood}
+        onClose={handleCloseFoodModal}
+        onNavigate={handleNavigateFood}
+      />
+
+      {/* GALLERY LIGHTBOX MODAL */}
+      {selectedGalleryItem && (
         <div
-          className="detail-overlay"
+          className="modal-backdrop"
           role="dialog"
           aria-modal="true"
-          aria-labelledby="detail-food-title"
-          onClick={() => setSelectedFood(null)}
+          aria-labelledby="gallery-modal-title"
+          onClick={() => setSelectedGalleryItem(null)}
         >
-          <div className="detail-box" onClick={(e) => e.stopPropagation()}>
+          <div
+            className="modal-card lightbox-card"
+            onClick={(e) => e.stopPropagation()}
+          >
             <button
               type="button"
-              className="close-button"
-              aria-label="Close food details"
-              onClick={() => setSelectedFood(null)}
+              className="modal-close"
+              aria-label="Close photograph preview"
+              onClick={() => setSelectedGalleryItem(null)}
             >
-              ✕
+              <span aria-hidden="true">&times;</span>
             </button>
-
-            <img src={selectedFood.image} alt={selectedFood.name} />
-
-            <p className="eyebrow">KOREAN CUISINE · 한국 음식</p>
-
-            <h2 id="detail-food-title">{selectedFood.name}</h2>
-            <h3>{selectedFood.korean}</h3>
-
-            <p>{selectedFood.description}</p>
-            {selectedFood.koreanDescription && (
-              <p className="korean-text">{selectedFood.koreanDescription}</p>
-            )}
-
-            <button
-              type="button"
-              className="explore-button"
-              onClick={() => setSelectedFood(null)}
-            >
-              Back to Food Collection
-            </button>
+            <div className="lightbox-media">
+              <img
+                src={selectedGalleryItem.image}
+                alt={selectedGalleryItem.alt}
+              />
+            </div>
+            <div className="lightbox-caption">
+              <h3 id="gallery-modal-title">{selectedGalleryItem.title}</h3>
+              <p>{selectedGalleryItem.subtitle}</p>
+            </div>
           </div>
         </div>
       )}
 
-      <footer>
-        <h2>한국의 음식 문화</h2>
-        <p>Korean Food Culture · Taste, Tradition and Togetherness</p>
-        <p>© 2026 Korean Food Culture Project</p>
-        <a href="#home">Back to Top ↑</a>
+      {/* 14. FOOTER */}
+      <footer className="site-footer">
+        <div className="container footer-grid">
+          <div className="footer-brand">
+            <p className="eyebrow light-eyebrow">FINAL EDUCATIONAL PROJECT</p>
+            <h2>{PROJECT_META.title}</h2>
+            <div className="student-details">
+              <p>
+                <strong>Student:</strong> {PROJECT_META.studentFullName}
+              </p>
+              <p>
+                <strong>Student ID:</strong> {PROJECT_META.studentId}
+              </p>
+              <p>
+                <strong>Program:</strong> {PROJECT_META.program}
+              </p>
+            </div>
+          </div>
+
+          <div className="footer-nav-col">
+            <h3>Explore Sections</h3>
+            <ul className="footer-links">
+              {NAV_LINKS.map((link) => (
+                <li key={link.id}>
+                  <a href={link.href}>{link.label}</a>
+                </li>
+              ))}
+              <li>
+                <a href="#fermentation">Fermentation</a>
+              </li>
+              <li>
+                <a href="#gallery">Photo Gallery</a>
+              </li>
+              <li>
+                <a href="#references">References</a>
+              </li>
+            </ul>
+          </div>
+        </div>
+
+        <div className="container footer-bottom">
+          <p>&copy; 2026 {PROJECT_META.title}</p>
+          <a href="#home" className="back-to-top">
+            Back to Top &uarr;
+          </a>
+        </div>
       </footer>
     </div>
   );
