@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import './App.css';
 import FoodModal from './components/FoodModal';
 import QuizSection from './components/QuizSection';
@@ -15,6 +15,7 @@ import {
   HISTORY_TIMELINE,
   INTRODUCTION_DATA,
   MODERN_CULTURE_DATA,
+  NAV_GROUPS,
   NAV_LINKS,
   PROJECT_META,
   REFERENCES,
@@ -27,7 +28,9 @@ function App() {
   const [selectedFoodIndex, setSelectedFoodIndex] = useState(null);
   const [selectedGalleryItem, setSelectedGalleryItem] = useState(null);
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
+  const [openDropdown, setOpenDropdown] = useState(null);
   const [activeSection, setActiveSection] = useState('home');
+  const headerRef = useRef(null);
 
   const selectedFood =
     selectedFoodIndex !== null ? FAMOUS_FOODS[selectedFoodIndex] : null;
@@ -63,7 +66,34 @@ function App() {
   }, [selectedGalleryItem]);
 
   useEffect(() => {
-    const sectionIds = NAV_LINKS.map((link) => link.id);
+    const handlePointerDown = (event) => {
+      if (headerRef.current && !headerRef.current.contains(event.target)) {
+        setOpenDropdown(null);
+      }
+    };
+
+    const handleKeyDown = (event) => {
+      if (event.key === 'Escape') {
+        setOpenDropdown(null);
+        setMobileMenuOpen(false);
+      }
+    };
+
+    document.addEventListener('mousedown', handlePointerDown);
+    window.addEventListener('keydown', handleKeyDown);
+    return () => {
+      document.removeEventListener('mousedown', handlePointerDown);
+      window.removeEventListener('keydown', handleKeyDown);
+    };
+  }, []);
+
+  useEffect(() => {
+    const sectionIds = [
+      ...NAV_LINKS.map((link) => link.id),
+      'fermentation',
+      'gallery',
+      'references',
+    ];
     const elements = sectionIds
       .map((id) => document.getElementById(id))
       .filter(Boolean);
@@ -89,14 +119,19 @@ function App() {
     return () => observer.disconnect();
   }, []);
 
+  const closeMenus = () => {
+    setOpenDropdown(null);
+    setMobileMenuOpen(false);
+  };
+
   return (
     <div className="site-shell">
-      <header className="site-header">
+      <header className="site-header" ref={headerRef}>
         <div className="header-inner">
           <a
             className="brand-mark"
             href="#home"
-            onClick={() => setMobileMenuOpen(false)}
+            onClick={closeMenus}
           >
             <span className="brand-title">Korean Food Culture</span>
             <span className="brand-sub">History, Traditions &amp; Global Influence</span>
@@ -139,16 +174,99 @@ function App() {
             className={`primary-nav ${mobileMenuOpen ? 'is-open' : ''}`}
             aria-label="Primary navigation"
           >
-            {NAV_LINKS.map((link) => (
-              <a
-                key={link.id}
-                href={link.href}
-                className={activeSection === link.id ? 'is-active' : ''}
-                onClick={() => setMobileMenuOpen(false)}
-              >
-                {link.label}
-              </a>
-            ))}
+            {NAV_GROUPS.map((entry) => {
+              if (entry.type === 'dropdown') {
+                const isGroupActive = entry.items.some(
+                  (item) => item.id === activeSection
+                );
+                const isOpen = openDropdown === entry.id;
+
+                return (
+                  <div
+                    key={entry.id}
+                    className={`nav-dropdown ${isOpen ? 'is-open' : ''}`}
+                  >
+                    <button
+                      type="button"
+                      className={`nav-link nav-dropdown-trigger ${
+                        isGroupActive ? 'is-active' : ''
+                      }`}
+                      aria-expanded={isOpen}
+                      aria-haspopup="true"
+                      onClick={() =>
+                        setOpenDropdown((prev) =>
+                          prev === entry.id ? null : entry.id
+                        )
+                      }
+                    >
+                      <span>{entry.label}</span>
+                      <svg
+                        className="nav-chevron"
+                        width="14"
+                        height="14"
+                        viewBox="0 0 24 24"
+                        fill="none"
+                        stroke="currentColor"
+                        strokeWidth="2.2"
+                        strokeLinecap="round"
+                        strokeLinejoin="round"
+                        aria-hidden="true"
+                      >
+                        <polyline points="6 9 12 15 18 9" />
+                      </svg>
+                    </button>
+
+                    <div className="nav-dropdown-panel" role="menu">
+                      {entry.items.map((item) => (
+                        <a
+                          key={item.id}
+                          href={item.href}
+                          role="menuitem"
+                          className={`dropdown-item ${
+                            activeSection === item.id ? 'is-active' : ''
+                          }`}
+                          onClick={closeMenus}
+                        >
+                          <span className="dropdown-num">{item.num}</span>
+                          <span className="dropdown-text">
+                            <strong>{item.label}</strong>
+                            <small>{item.note}</small>
+                          </span>
+                        </a>
+                      ))}
+                    </div>
+                  </div>
+                );
+              }
+
+              if (entry.type === 'cta') {
+                return (
+                  <a
+                    key={entry.id}
+                    href={entry.href}
+                    className={`nav-cta ${
+                      activeSection === entry.id ? 'is-active' : ''
+                    }`}
+                    onClick={closeMenus}
+                  >
+                    {entry.label}
+                  </a>
+                );
+              }
+
+              return (
+                <a
+                  key={entry.id}
+                  href={entry.href}
+                  className={`nav-link ${
+                    activeSection === entry.id ? 'is-active' : ''
+                  }`}
+                  onClick={closeMenus}
+                >
+                  {entry.label}
+                </a>
+              );
+            })}
           </nav>
         </div>
       </header>

@@ -17,6 +17,97 @@ export const PROJECT_META = {
   program: 'IT',
 };
 
+export const NAV_GROUPS = [
+  { type: 'link', label: 'Home', href: '#home', id: 'home' },
+  {
+    type: 'dropdown',
+    id: 'culture-menu',
+    label: 'Culture & History',
+    items: [
+      {
+        num: '01',
+        label: 'Introduction',
+        note: 'Foundations of Korean cuisine',
+        href: '#introduction',
+        id: 'introduction',
+      },
+      {
+        num: '02',
+        label: 'History',
+        note: 'Five eras of culinary heritage',
+        href: '#history',
+        id: 'history',
+      },
+      {
+        num: '03',
+        label: 'Traditional Meals',
+        note: 'Rice, soup, kimchi & shared table',
+        href: '#traditional-meals',
+        id: 'traditional-meals',
+      },
+      {
+        num: '05',
+        label: 'Fermentation',
+        note: 'Jang pastes & earthenware jars',
+        href: '#fermentation',
+        id: 'fermentation',
+      },
+      {
+        num: '06',
+        label: 'Food Traditions',
+        note: 'Tteokguk, Songpyeon & Kimjang',
+        href: '#food-traditions',
+        id: 'food-traditions',
+      },
+    ],
+  },
+  { type: 'link', label: 'Famous Foods', href: '#famous-foods', id: 'famous-foods' },
+  {
+    type: 'dropdown',
+    id: 'regions-menu',
+    label: 'Regions & Global',
+    items: [
+      {
+        num: '07',
+        label: 'Regional Food',
+        note: 'Seoul, Jeolla, Gyeongsang, Gangwon & Jeju',
+        href: '#regional-food',
+        id: 'regional-food',
+      },
+      {
+        num: '08',
+        label: 'Modern Culture',
+        note: 'Convenience stores, cities & delivery',
+        href: '#modern-culture',
+        id: 'modern-culture',
+      },
+      {
+        num: '09',
+        label: 'Global Influence',
+        note: 'K-dramas, K-pop & worldwide reach',
+        href: '#global-influence',
+        id: 'global-influence',
+      },
+      {
+        num: '11',
+        label: 'Photo Gallery',
+        note: 'Korean culinary visual archive',
+        href: '#gallery',
+        id: 'gallery',
+      },
+      {
+        num: '12',
+        label: 'References',
+        note: '29 academic & cultural citations',
+        href: '#references',
+        id: 'references',
+      },
+    ],
+  },
+  { type: 'link', label: 'Documentary', href: '#documentary', id: 'documentary' },
+  { type: 'cta', label: 'Quiz', href: '#quiz', id: 'quiz' },
+];
+
 export const NAV_LINKS = [
   { label: 'Home', href: '#home', id: 'home' },
   { label: 'Introduction', href: '#introduction', id: 'introduction' },
